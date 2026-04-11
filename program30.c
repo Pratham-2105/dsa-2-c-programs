@@ -1,56 +1,41 @@
 #include <stdio.h>
-#include <stdlib.h>
 
-struct Node {
-    int data;
-    struct Node *left, *right;
-};
+int set[] = {10, 7, 5, 18, 12};  // given set
+int n = 5;
+int target = 22;
 
-struct Node* newNode(int data) {
-    struct Node* node = malloc(sizeof(struct Node));
-    node->data = data;
-    node->left = node->right = NULL;
-    return node;
+int subsetArr[10];  // to store current subset
+
+void printSubset(int size) {
+    for(int i = 0; i < size; i++)
+        printf("%d ", subsetArr[i]);
+    printf("\n");
 }
 
-struct Node* insert(struct Node* root, int data) {
-    if(root == NULL)
-        return newNode(data);
+void subset(int index, int sum, int size) {
 
-    if(data < root->data)
-        root->left = insert(root->left, data);
-    else
-        root->right = insert(root->right, data);
+    // If target achieved
+    if(sum == target) {
+        printSubset(size);
+        return;
+    }
 
-    return root;
-}
+    // If exceeded or no elements left
+    if(sum > target || index >= n)
+        return;
 
-int search(struct Node* root, int key) {
-    if(root == NULL)
-        return 0;
+    // Include current element
+    subsetArr[size] = set[index];
+    subset(index + 1, sum + set[index], size + 1);
 
-    if(root->data == key)
-        return 1;
-    else if(key < root->data)
-        return search(root->left, key);
-    else
-        return search(root->right, key);
+    // Exclude current element
+    subset(index + 1, sum, size);
 }
 
 int main() {
-    struct Node* root = NULL;
 
-    root = insert(root, 50);
-    insert(root, 30);
-    insert(root, 70);
-    insert(root, 20);
-    insert(root, 40);
-
-    printf("Searching 40: ");
-    if(search(root,40))
-        printf("Found\n");
-    else
-        printf("Not Found\n");
+    printf("Subsets with sum = %d:\n", target);
+    subset(0, 0, 0);
 
     return 0;
 }
